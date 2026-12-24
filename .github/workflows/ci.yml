@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend — lint, migrations, tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: eventcheck
+          POSTGRES_PASSWORD: eventcheck
+          POSTGRES_DB: eventcheck_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://eventcheck:eventcheck@localhost:5432/eventcheck_test
+      TEST_DATABASE_URL: postgresql://eventcheck:eventcheck@localhost:5432/eventcheck_test
+      JWT_SECRET: ci-only-jwt-secret-not-used-in-production-0001
+      QR_SECRET: ci-only-qr-secret-not-used-in-production-00001
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint (ruff)
+        run: ruff check .
+
+      - name: Format (black)
+        run: black --check .
+
+      - name: Migrations (upgrade + check models == migrations + downgrade)
+        run: |
+          alembic upgrade head
+          alembic check
+          alembic downgrade base
+
+      - name: Tests (unitaires + intégration + concurrence PostgreSQL)
+        run: pytest -v
+
+  frontend:
+    name: Frontend — lint, format, build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Format (Prettier)
+        run: npm run format:check
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_API_URL: https://example.invalid
