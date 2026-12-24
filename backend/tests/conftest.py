@@ -22,6 +22,7 @@ from datetime import timedelta  # noqa: E402
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
+import app.models  # noqa: E402,F401
 from app.core.config import get_settings  # noqa: E402
 from app.core.database import Base, SessionLocal, engine  # noqa: E402
 from app.domain.time_utils import utcnow  # noqa: E402
