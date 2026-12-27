@@ -25,6 +25,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 import app.models  # noqa: E402,F401
 from app.core.config import get_settings  # noqa: E402
 from app.core.database import Base, SessionLocal, engine  # noqa: E402
+from app.core.rate_limit import auth_limiter  # noqa: E402
 from app.domain.time_utils import utcnow  # noqa: E402
 from app.main import app  # noqa: E402
 
@@ -50,6 +51,7 @@ def db_schema():
 
 @pytest.fixture
 def client(db_schema):
+    auth_limiter.reset()
     with TestClient(app) as c:
         yield c
 
