@@ -4,7 +4,9 @@ import { api } from './api/endpoints.js'
 import { useT } from './i18n/index.js'
 import ColdStartBanner from './components/ColdStartBanner.jsx'
 import Navbar from './components/Navbar.jsx'
+import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+import RegisterPage from './pages/RegisterPage.jsx'
 
 export default function App() {
   const t = useT()
@@ -20,6 +22,9 @@ export default function App() {
       <ColdStartBanner />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
         <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
