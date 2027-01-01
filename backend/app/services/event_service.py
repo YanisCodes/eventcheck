@@ -1,3 +1,5 @@
+import csv
+import io
 from datetime import datetime
 
 from sqlalchemy.orm import Session
@@ -159,3 +161,31 @@ def attendees(db: Session, organizer: User, event_id: int) -> list[AttendeeOut]:
         )
         for t in ticket_repository.list_for_event(db, event_id)
     ]
+
+
+def attendees_csv(db: Session, organizer: User, event_id: int) -> tuple[str, str]:
+    """Export CSV (séparateur ';' + BOM UTF-8 : s'ouvre correctement dans Excel)."""
+    event = get_owned(db, event_id, organizer)
+    rows = attendees(db, organizer, event_id)
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, delimiter=";")
+    writer.writerow(["billet", "nom", "email", "categorie", "statut", "reserve_le", "entree_a"])
+    for a in rows:
+        writer.writerow(
+            [
+                a.ticket_id,
+                _csv_safe(a.holder_name),
+                _csv_safe(a.holder_email),
+                a.category_label,
+                a.status,
+                a.created_at.isoformat(timespec="minutes"),
+                a.used_at.isoformat(timespec="minutes") if a.used_at else "",
+            ]
+        )
+    filename = f"participants-evenement-{event.id}.csv"
+    return "\ufeff" + buffer.getvalue(), filename
+
+
+def _csv_safe(value: str) -> str:
+    """Neutralise l'injection de formules (=, +, -, @) à l'ouverture dans Excel."""
+    return "'" + value if value[:1] in ("=", "+", "-", "@") else value
