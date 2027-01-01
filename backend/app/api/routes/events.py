@@ -109,6 +109,18 @@ def attendees(
     return event_service.attendees(db, user, event_id)
 
 
+@router.get("/{event_id}/attendees.csv", tags=["Organisateur"])
+def attendees_csv(
+    event_id: int, db: Session = Depends(get_db), user: User = Depends(require_organizer)
+):
+    content, filename = event_service.attendees_csv(db, user, event_id)
+    return Response(
+        content=content,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
 @router.post("/{event_id}/scan", response_model=ScanOut, tags=["Contrôle d'accès"])
 def scan_ticket(
     event_id: int,

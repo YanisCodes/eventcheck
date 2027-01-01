@@ -30,3 +30,12 @@ filterwarnings = [
 markers = [
   "postgres: test qui nécessite une vraie base PostgreSQL (concurrence)",
 ]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/seed.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 90

@@ -62,8 +62,8 @@ jobs:
           alembic check
           alembic downgrade base
 
-      - name: Tests (unitaires + intégration + concurrence PostgreSQL)
-        run: pytest -v
+      - name: Tests (unitaires + intégration + concurrence PostgreSQL) + couverture ≥ 90 %
+        run: pytest -v --cov --cov-report=term-missing
 
   frontend:
     name: Frontend — lint, format, build
