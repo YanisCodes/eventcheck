@@ -1,0 +1,30 @@
+# Blueprint Render : New + > Blueprint > sélectionner ce dépôt.
+# DATABASE_URL (Neon/Supabase) et CORS_ORIGINS (URL Vercel) sont demandés à la création.
+services:
+  - type: web
+    name: eventcheck-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: QR_SECRET
+        generateValue: true
+      - key: JWT_EXPIRE_MINUTES
+        value: "120"
+      - key: WEATHER_TIMEOUT_SECONDS
+        value: "3"
+      - key: WEATHER_CACHE_TTL_MINUTES
+        value: "180"
