@@ -10,6 +10,7 @@ import EventsPage from './pages/EventsPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import MyTicketsPage from './pages/MyTicketsPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+import ScannerPage from './pages/organizer/ScannerPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import TicketPage from './pages/TicketPage.jsx'
 
@@ -35,6 +36,10 @@ export default function App() {
           <Route element={<ProtectedRoute role="PARTICIPANT" />}>
             <Route path="/tickets" element={<MyTicketsPage />} />
             <Route path="/tickets/:id" element={<TicketPage />} />
+          </Route>
+
+          <Route element={<ProtectedRoute role="ORGANIZER" />}>
+            <Route path="/organizer/events/:id/scan" element={<ScannerPage />} />
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />
