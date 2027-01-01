@@ -11,8 +11,8 @@ from app.schemas.event import (
     EventStatsOut,
     EventUpdate,
 )
-from app.schemas.ticket import BookIn, StaffInviteIn, TicketOut
-from app.services import booking_service, event_service
+from app.schemas.ticket import BookIn, ScanIn, ScanOut, StaffInviteIn, TicketOut
+from app.services import booking_service, event_service, scan_service
 
 router = APIRouter(prefix="/events", tags=["Événements"])
 
@@ -107,3 +107,13 @@ def attendees(
     event_id: int, db: Session = Depends(get_db), user: User = Depends(require_organizer)
 ):
     return event_service.attendees(db, user, event_id)
+
+
+@router.post("/{event_id}/scan", response_model=ScanOut, tags=["Contrôle d'accès"])
+def scan_ticket(
+    event_id: int,
+    data: ScanIn,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_organizer),
+):
+    return scan_service.scan(db, user, event_id, data.token)
