@@ -4,11 +4,14 @@ import { api } from './api/endpoints.js'
 import { useT } from './i18n/index.js'
 import ColdStartBanner from './components/ColdStartBanner.jsx'
 import Navbar from './components/Navbar.jsx'
+import ProtectedRoute from './components/ProtectedRoute.jsx'
 import EventDetailPage from './pages/EventDetailPage.jsx'
 import EventsPage from './pages/EventsPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import MyTicketsPage from './pages/MyTicketsPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
+import TicketPage from './pages/TicketPage.jsx'
 
 export default function App() {
   const t = useT()
@@ -28,6 +31,11 @@ export default function App() {
           <Route path="/events/:id" element={<EventDetailPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+
+          <Route element={<ProtectedRoute role="PARTICIPANT" />}>
+            <Route path="/tickets" element={<MyTicketsPage />} />
+            <Route path="/tickets/:id" element={<TicketPage />} />
+          </Route>
 
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
