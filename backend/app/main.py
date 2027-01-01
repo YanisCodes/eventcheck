@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from app.api.routes import auth, events, health, tickets
 from app.core.config import get_settings
 from app.core.errors import DomainError
+from app.core.middleware import RequestContextMiddleware
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("eventcheck")
@@ -23,6 +24,8 @@ def create_app() -> FastAPI:
             "étudiants. Cliquez sur **Authorize** et collez le `access_token` de /auth/login."
         ),
     )
+
+    app.add_middleware(RequestContextMiddleware)
 
     # CORS strict : seulement le frontend déployé + localhost (cf. CORS_ORIGINS)
     app.add_middleware(
